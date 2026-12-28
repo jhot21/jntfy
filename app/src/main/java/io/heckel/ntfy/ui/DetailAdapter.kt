@@ -64,6 +64,11 @@ class DetailAdapter(private val activity: Activity, private val lifecycleScope: 
         return getItem(position)
     }
 
+    fun selectAll() {
+        selected.addAll(currentList.map { notification -> notification.id })
+        notifyItemRangeChanged(0, currentList.size)
+    }
+
     fun toggleSelection(notificationId: String) {
         if (selected.contains(notificationId)) {
             selected.remove(notificationId)
@@ -391,6 +396,7 @@ class DetailAdapter(private val activity: Activity, private val lifecycleScope: 
             try {
                 Glide.with(context).load(attachment.contentUri).fitCenter().into(attachmentImageView)
                 attachmentImageView.setOnClickListener {
+                    val viewedNotificationId = notification?.id
                     StfalconImageViewer.Builder<Any?>(context, listOf(bitmap)) { imageView, _ ->
                         Glide.with(context).load(attachment.contentUri).into(imageView)
                     }
@@ -398,10 +404,20 @@ class DetailAdapter(private val activity: Activity, private val lifecycleScope: 
                         .withTransitionFrom(attachmentImageView)
                         .withHiddenStatusBar(false)
                         .withDismissListener {
+<<<<<<< HEAD
                             // StfalconImageViewer's own visibility restore races with RecyclerView
                             // recycling/rebinding this view, and DiffUtil skips rebinding rows whose
                             // data didn't change, so a lost restore is never retried (see #1856).
                             attachmentImageView.visibility = View.VISIBLE
+=======
+                            // The viewer hides the thumbnail while it is open and only shows it again in its
+                            // own close animation. With predictive back (targetSdk 36), system back dismisses
+                            // the dialog without running that animation, leaving the thumbnail invisible.
+                            // Skip if this view holder has since been rebound to another notification.
+                            if (notification?.id == viewedNotificationId) {
+                                attachmentImageView.visibility = View.VISIBLE
+                            }
+>>>>>>> a4e473b32e7da530e24dcf774f4a196bbfc53aa4
                         }
                         .show()
                 }
